@@ -21,9 +21,6 @@ import {
     compterProduits,
 } from "../database";
 const formaterPrix = (prix) => prix.toFixed(2).replace(".", ",") + " €";
-import { useContext } from "react";
-import { UserContext } from "../UserContext";
-import { usePanier } from "../context/PanierContext";
 
 // Étape 3.3 : la carte produit
 const CarteProduit = ({ produit }) => (
@@ -40,7 +37,6 @@ const CarteProduit = ({ produit }) => (
                     : `Stock : ${produit.stock}`}
             </Text>
             <Pressable
-                onPress={() => ajouterAuPanier(produit)}
                 style={styles.boutonPanier}
             >
                 <Text style={styles.boutonTexte}>Ajouter au panier</Text>
@@ -50,9 +46,7 @@ const CarteProduit = ({ produit }) => (
 );
 const TAILLE_PAGE = 10;
 const Separateur = () => <View style={styles.separateur} />;
-export const ProduitsScreen = () => {
-    const { utilisateur, onDeconnexion } = useContext(UserContext);
-
+export const ProduitsScreen = ({ utilisateur, onDeconnexion }) => {
     const [produits, setProduits] = useState([]);
     const [categories, setCategories] = useState([]);
     const [recherche, setRecherche] = useState("");
@@ -65,7 +59,6 @@ export const ProduitsScreen = () => {
     const [chargementPlus, setChargementPlus] = useState(false);
     const generation = useRef(0);
 
-    const { ajouterAuPanier } = usePanier();
 
     // Étape 5.2 : un seul endroit où l'on lit la base
     // Les catégories : lues une seule fois
@@ -257,10 +250,7 @@ export const ProduitsScreen = () => {
                 data={produits}
                 keyExtractor={(item) => String(item.id)}
                 renderItem={({ item }) => (
-                    <CarteProduit
-                        produit={item}
-                        ajouterAuPanier={ajouterAuPanier}
-                    />
+                    <CarteProduit produit={item}/>
                 )}
                 onEndReached={chargerPlus}
                 onEndReachedThreshold={0.5}
@@ -276,7 +266,6 @@ export const ProduitsScreen = () => {
                 ItemSeparatorComponent={Separateur}
                 ListHeaderComponent={
                     <View style={styles.entete}>
-                        <Text style={styles.titre}>Produits</Text>
                         {/* Étape 6.3 : charger la suite avec onEndReached */}
                         <Text style={styles.sousTitre}>
                             {produits.length} / {total} produit(s)
